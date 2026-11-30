@@ -1,3 +1,4 @@
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <ctype.h>
 #include "pomocne.h"
@@ -61,7 +62,7 @@ void spocitej_radky(int *prazdne_radky, int *celkem_radku, int idpr[], long *zac
 //  Spocita vsechny radky v souboru - prekpoklad je ze prvni radek je zahlavi tabulky
 // Vrati v longu zacatek_dat pozici v souboru, kde zacina prvni zaznam
 
-int nacteni_zaznamu(struct zapis f[], int id_struct_pole, long offset, int idpr[])
+int nacteni_zaznamu(struct zapis f[], int id_struct_pole, int idpr[])
 
 {
     FILE *soubor;
@@ -100,19 +101,41 @@ int nacteni_zaznamu(struct zapis f[], int id_struct_pole, long offset, int idpr[
 
 int kontrola_obsahu_zapisu(int pocet_prazdnych_radku, int i, int idpr[])
 {
-    for(int n = 0; n < pocet_prazdnych_radku; n++)
+    for(int n = 0; n < pocet_prazdnych_radku; n++) // projde vsechny smazane radky v poli idpr
     {
         if(i == idpr[n])
         {
             printf("\r\nZadany zapis je smazany/poskozen a nelze ho upravit.\r\n");
-            i = -1;
+            
             return 0;
         }
-        else return 1;
-
     }
 
-
-   
+    return 1;
 }
 //  Zkontroluje jesli zaznam, ktery se ma upravit neni smazany/poskozen a vrati 0 pokud je smazany/poskozen a 1 pokud je v poradku
+
+void vycisti_vstup()
+{
+    int c;
+
+    while ((c = getchar()) != '\n' && c != EOF);
+}
+//  Precte a zahodi zbytek radku ze vstupu aby tam nezustali znaky pro dalsi scanf
+
+int nacti_cislo()
+{
+    int cislo;
+
+    if (scanf("%d", &cislo) != 1)
+    {
+        vycisti_vstup();
+
+        return -1;
+    }
+
+    vycisti_vstup();
+
+    return cislo;
+}
+//  Nacte cele cislo a kdyz uzivatel zada pismeno tak vrati -1

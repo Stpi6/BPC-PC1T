@@ -16,7 +16,12 @@ void vypis_zaznamy(int id_radku, struct zapis jizda[], int id_prazdnych_radku[])
         }
                     
         else
-        printf("%d. - %s %s, datum: %d.%d.%d\r\n", x+1, jizda[x].ridic.jmeno, jizda[x].ridic.prijmeni, jizda[x].datum.den, jizda[x].datum.mesic, jizda[x].datum.rok);
+        printf("%d. - %s %s, datum: %d.%d.%d\r\n", x+1, 
+            jizda[x].ridic.jmeno, 
+            jizda[x].ridic.prijmeni, 
+            jizda[x].datum.den, 
+            jizda[x].datum.mesic, 
+            jizda[x].datum.rok);
     }
 
 }

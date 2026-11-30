@@ -1,3 +1,4 @@
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -27,7 +28,9 @@ int kontrola_pozadavku_hesla(char kon_heslo[])
 
         int specialni_znak = 0;
 
-        for(int i = 0; i <= zkouska_delky(kon_heslo); i++)
+        int delka = zkouska_delky(kon_heslo);
+
+        for(int i = 0; i < delka; i++)
         {
             if(specialni_znak != 1 &&((kon_heslo[i] >= '!' && kon_heslo[i] <= '/') || (kon_heslo[i] >= ':' && kon_heslo[i] <= '@') || (kon_heslo[i] >= '[' && kon_heslo[i] <= 96) || (kon_heslo[i] >= 123 && kon_heslo[i] <= 126)))
             {
@@ -43,8 +46,6 @@ int kontrola_pozadavku_hesla(char kon_heslo[])
             {
                 velke_pismeno = 1;
             }
-
-
         }
 
         if(specialni_znak > 0 && cislo > 0 && velke_pismeno > 0) 
@@ -59,16 +60,7 @@ int kontrola_pozadavku_hesla(char kon_heslo[])
 
 void ulozeni_hesla(char zapsane[], char ulozene[])
 {
-
-    int h = 0;
-
-    while(h <= zkouska_delky(zapsane))
-    {
-        ulozene[h] = zapsane[h];
-
-        h++;
-    } 
-
+    strcpy(ulozene, zapsane);
 }
 // ulozi napsane heslo do ulozene_heslo[]
 
@@ -89,6 +81,7 @@ void uloz_heslo_do_souboru(char ulozene[])
 
     fclose(soubor);
 }
+// zapise nastavene heslo do souboru heslo.txt
 
 int nacti_heslo_ze_souboru(char ulozene[])
 {
@@ -109,6 +102,7 @@ int nacti_heslo_ze_souboru(char ulozene[])
 
     return 1;
 }
+// nacte heslo ze souboru pokud uz nejake existuje (1 = nacteno, 0 = neni)
 
 int prihlaseni(char ulozene[])
 {
@@ -127,3 +121,4 @@ int prihlaseni(char ulozene[])
         printf("\r\nNespravne heslo.\r\n");
     }
 }
+// pta se na heslo dokud neni spravne nebo dokud uzivatel nezada 6 pro ukonceni

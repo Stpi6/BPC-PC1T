@@ -1,3 +1,4 @@
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include "uprava.h"
 
@@ -5,7 +6,7 @@ void upraveni_zaznamu(struct zapis* f)
 {
     printf("Zadejte cislo podle toho, jakou kategorii zapisu chcete upravit: \r\n1 - Datum\r\n2 - Cas\r\n3 - Ridic\r\n4 -Auto\r\n\n     ");
 
-    int l;
+    int l = 0;
 
     scanf("%d", &l);
 
@@ -33,11 +34,11 @@ void upraveni_zaznamu(struct zapis* f)
                    
             printf("\r\nZadejte priblizny zacatek zapisovane jizdy ve formatu XX:XX:  ");
 
-            scanf("%5s", &f->doba.zacatek);
+            scanf("%5s", f->doba.zacatek);
 
             printf("\r\nZadejte priblizny konec zapisovane jizdy ve formatu XX:XX :  ");
 
-            scanf("%5s", &f->doba.konec);
+            scanf("%5s", f->doba.konec);
 
         break;
 
@@ -46,15 +47,15 @@ void upraveni_zaznamu(struct zapis* f)
 
             printf("\r\nZadejte sve jmeno:  ");
         
-            scanf("%32s", &f->ridic.jmeno);
+            scanf("%32s", f->ridic.jmeno);
 
             printf("\r\nZadejte sve prijmeni:  ");
 
-            scanf("%32s", &f->ridic.prijmeni);
+            scanf("%32s", f->ridic.prijmeni);
 
             printf("\r\nZadejte sve ID:  ");
 
-            scanf("%6s", &f->ridic.id);    
+            scanf("%6s", f->ridic.id);    
                     
         break;
 
@@ -63,9 +64,9 @@ void upraveni_zaznamu(struct zapis* f)
 
             printf("\r\nZadejte SPZ vami pouziteho auta pro zapisovanou jizdu:  ");
 
-            scanf("%8s", &f->autoo.auto_spz);
+            scanf("%8s", f->autoo.auto_spz);
 
-            printf("\r\nZadejte pocet ujetych kolimetru se zapsanym autem za zapisovanou jizdu:  ");
+            printf("\r\nZadejte pocet ujetych kilometru se zapsanym autem za zapisovanou jizdu:  ");
         
             scanf("%d", &f->autoo.najezd);            
             
@@ -79,4 +80,4 @@ void upraveni_zaznamu(struct zapis* f)
 
     printf("Dekujeme, Vase zmena byla uspesne ulozena.");
 }
-// Upravi konkretni data vybraneho zaznamu
+// Upravi vybranou cast zaznamu podle toho co si uzivatel zvoli

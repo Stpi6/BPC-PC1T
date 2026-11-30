@@ -1,3 +1,4 @@
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdlib.h>
 #include "zapis/zapis.h"
@@ -7,38 +8,36 @@
 #include "uprava/uprava.h"
 #include "mazani/mazani.h"
 
+// Polozky v hlavnim menu
 enum menu { NOVY_ZAPIS = 1, UPRAVIT_ZAPIS, SMAZAT_ZAPIS, VYPSAT_ZAPISY, NASTAVIT_HESLO, KONEC };
 
 int main()
 {
+    char heslo[33] = {0};
 
-    //MAZANI TERMINALU FCE????
-
-    //Zjistit pokud heslo existuje a zavolat prihlaseni if kontrola_pozadavku_hesla 
-
-    char heslo[33];
-
-    char ulozene_heslo[33];
+    char ulozene_heslo[33] = {0};
 
     enum menu vybrano;
 
-    int i = 0; //   NEMAM TUSENI CO TU DELA
+    int i = 0;
 
-    int id_struct_pole;
+    int id_struct_pole = 0; // pomocna promena pro pocet zaznamu v poli struktur
 
     long zacatek_dat = 0;
 
-    int id_prazdnych_radku[100] = {-1};
+    int id_prazdnych_radku[100] = {0};
 
-    int pocet_prazdnych_radku;
+    int pocet_prazdnych_radku = 0;
 
-    struct zapis jizda[100];
+    struct zapis jizda[100] = {0};
 
+    // Zjisti jestli uz existuje ulozene heslo a kdyztak zavola prihlaseni
     if(nacti_heslo_ze_souboru(ulozene_heslo) == 1)
     {
         if(prihlaseni(ulozene_heslo) == 0) return 0;
     }
 
+    // Spocita radky a nacte jizdy ze souboru hned po zapnuti
     spocitej_radky(&pocet_prazdnych_radku,&id_struct_pole,id_prazdnych_radku,&zacatek_dat);
 
     if (id_struct_pole == -3)
@@ -49,10 +48,7 @@ int main()
     }
     else
     {
-
-        nacteni_zaznamu(jizda, id_struct_pole, zacatek_dat, id_prazdnych_radku);
-
-
+        nacteni_zaznamu(jizda, id_struct_pole, id_prazdnych_radku);
     }
 
         //id_struct_pole = nacti_zapisy_z_csv(jizda); ZMENA CO SE ZRUSILA MERGENUTIM
@@ -60,10 +56,10 @@ int main()
 
     while(1)
     {
-        
         printf("\r\nMENU\r\n\n1 - Novy zapis\r\n2 - Upravit stavajici zapis\r\n3 - Smazat zapis\r\n4 - Vypsat zapis/y\r\n5 - Nastavit heslo\r\n6 - Konec\r\n\n");
 
-        scanf("%d",&vybrano);
+        // nacteni volby pres funkci aby se to nezacyklilo kdyz nekdo zada pismeno misto cisla
+        vybrano = (enum menu)nacti_cislo();
 
         //if(isdigit(vybrano_menu) > 0)
         //{ ZJISTIT KDE JE CHYBA
@@ -72,7 +68,7 @@ int main()
         
             switch (vybrano) {
 
-        //Novy zapis - prepsat tak aby i po smazani zapisu uprostred se novy zapis zapsal do prvni volne bunky a pak aby pokracoval v zapisovani postupne
+        // Novy zapis a jeho ulozeni do souboru
             case NOVY_ZAPIS:
                 system("cls");
                 novy_zapis(&jizda[id_struct_pole]);
@@ -85,7 +81,7 @@ int main()
             break;
 
 
-        //Upravit stavajici zapis - bud podle ciselzapisu nebo vypsat ke kazdemu zapisu ktery jde upravit prijmeni  a datum pro lepsi orientaci
+        // Upravit stavajici zapis - vypise jmeno a datum u kazdeho zapisu pro lepsi orientaci
             case UPRAVIT_ZAPIS:
                 system("cls");
 
@@ -93,32 +89,32 @@ int main()
                 
                 spocitej_radky(&pocet_prazdnych_radku,&id_struct_pole,id_prazdnych_radku,&zacatek_dat);
 
-                nacteni_zaznamu(jizda, id_struct_pole, zacatek_dat, id_prazdnych_radku);
+                nacteni_zaznamu(jizda, id_struct_pole, id_prazdnych_radku);
 
                 vypis_zaznamy(id_struct_pole, jizda, id_prazdnych_radku);
 
                 printf("\r\nZadejte cislo zapisu, ktery chcete upravit: \r\n");
 
-                scanf("%d", &i);
+                i = nacti_cislo();
 
-                if(kontrola_obsahu_zapisu(pocet_prazdnych_radku, i, id_prazdnych_radku) == 1)
+                // kontrola jestli zadane cislo vubec existuje v poli
+                if (i < 1 || i > id_struct_pole)
+                {
+                    printf("\r\nNevybrali jste spravnou moznost. Budete presmerovani do menu.\r\n");
+                }
+                // zkontroluje jestli radek neni smazany a pak ho upravi
+                else if(kontrola_obsahu_zapisu(pocet_prazdnych_radku, i, id_prazdnych_radku) == 1)
                 {
                     i = i - 1;
                     upraveni_zaznamu(&jizda[i]);
                     uloz_upraveny_zapis_do_csv(jizda, id_struct_pole, id_prazdnych_radku);
                 }
-                else
-                {
-                    novy_zapis(&jizda[i]);
-                    uloz_upraveny_zapis_do_csv(jizda, id_struct_pole, id_prazdnych_radku);
-                }
-                
 
                 i = 0;
             break;
 
 
-        //Smazat zapis - bud podle ciselzapisu nebo vypsat ke kazdemu zapisu ktery jde upravit prijmeni a datum pro lepsi orientaci
+        // Smazat zapis podle vybraneho cisla
             case SMAZAT_ZAPIS:
                 system("cls");
 
@@ -126,64 +122,67 @@ int main()
 
                 spocitej_radky(&pocet_prazdnych_radku,&id_struct_pole,id_prazdnych_radku,&zacatek_dat);
 
-                nacteni_zaznamu(jizda, id_struct_pole, zacatek_dat, id_prazdnych_radku);
+                nacteni_zaznamu(jizda, id_struct_pole, id_prazdnych_radku);
 
                 vypis_zaznamy(id_struct_pole, jizda, id_prazdnych_radku);
 
                 printf("Zadejte cislo zapisu, ktery chcete smazat:  ");
 
-                scanf("%d", &i);
+                i = nacti_cislo();
 
-                smazani_zapisu(jizda, id_struct_pole, id_prazdnych_radku, i, pocet_prazdnych_radku);
+                // kontrola jestli je cislo v rozsahu a jestli uz neni zapis smazany
+                if (i < 1 || i > id_struct_pole)
+                {
+                    printf("\r\nNevybrali jste spravnou moznost. Budete presmerovani do menu.\r\n");
+                }
+                else if (kontrola_obsahu_zapisu(pocet_prazdnych_radku, i, id_prazdnych_radku) == 1)
+                {
+                    smazani_zapisu(jizda, id_struct_pole, id_prazdnych_radku, i, pocet_prazdnych_radku);
+                }
 
                 i = 0;
             break;
 
 
-        //Vypsat zapis/y - orientovat se podle id_struct_pole a podle toho nabidnout pocet zapisu k dispozici - scanf do promenne a podle toho vypsat strukturu
+        // Vypsat zapisy a moznost zobrazit podrobnosti k vybranemu zapisu
             case VYPSAT_ZAPISY:
                 system("cls");
 
                 spocitej_radky(&pocet_prazdnych_radku,&id_struct_pole,id_prazdnych_radku,&zacatek_dat);
 
-                nacteni_zaznamu(jizda, id_struct_pole, zacatek_dat, id_prazdnych_radku);
+                nacteni_zaznamu(jizda, id_struct_pole, id_prazdnych_radku);
 
                 vypis_zaznamy(id_struct_pole, jizda, id_prazdnych_radku);
 
                 printf("\r\nChcete blizsi informace o nejakem ze zapisu?\r\nANO - 1\r\nNE - 0\r\n\n     ");
 
-                scanf("%d", &i);
+                i = nacti_cislo();
 
                 if(i == 1)
                 {
                     printf("\r\nVyberte cislo zaznamu:  ");
 
-                    scanf("%d", &i);
+                    i = nacti_cislo();
 
-                    if(i > id_struct_pole)
+                    // ohlidani aby neslo zadat 0 nebo cislo mimo pole
+                    if(i < 1 || i > id_struct_pole)
                     {
-
                         printf("\r\nNevybrali jste spravnou moznost. Budete presmerovani do menu.\r\n");
-
                     }
-
                     else if (kontrola_obsahu_zapisu(pocet_prazdnych_radku, i, id_prazdnych_radku) == 1)
                     {
                         i = i - 1;
 
-                        printf("\r\nDetail zaznamu cislo: %d\r\n\nDatum - %d.%d.%d\r\nCas - od %s do %s\r\nRidic - %s %s\r\nAuto - SPZ: %s\r\n     - Najezd: %d\r\n", i + 1, jizda[i].datum.den, jizda[i].datum.mesic, jizda[i].datum.rok, jizda[i].doba.zacatek, jizda[i].doba.konec, jizda[i].ridic.jmeno, jizda[i].ridic.prijmeni, jizda[i].autoo.auto_spz, jizda[i].autoo.najezd);
+                        printf("\r\nDetail zaznamu cislo: %d\r\n\nDatum - %d.%d.%d\r\nCas - od %s do %s\r\nRidic - %s %s (ID: %s)\r\nAuto - SPZ: %s\r\n     - Najezd: %d\r\n", i + 1, jizda[i].datum.den, jizda[i].datum.mesic, jizda[i].datum.rok, jizda[i].doba.zacatek, jizda[i].doba.konec, jizda[i].ridic.jmeno, jizda[i].ridic.prijmeni, jizda[i].ridic.id, jizda[i].autoo.auto_spz, jizda[i].autoo.najezd);
                     }
-                    
                 }
-
-                
 
                 i = 0;
 
             break;
 
 
-        //Nastavit Heslo
+        // Nastavit heslo
             case NASTAVIT_HESLO:
             system("cls");
             while (1)
@@ -193,7 +192,8 @@ int main()
 
                 printf("Zadejte silne heslo - pozadavky: \r\nminimalne 8 a maximalne 32 znaku\r\nminimalne 1 velke pismeno\r\nminimalne 1 cislo\r\nminimalne 1 specialni znak\r\n(Pro navrat zpet do MENU zadejte 6)\r\n\nMoje heslo: ");
 
-                scanf("%s", &heslo);
+                scanf("%32s", heslo);
+                vycisti_vstup();
             
                 if(zkouska_delky(heslo) == 0 && heslo[0] == '6' && heslo[1] == '\0') break;
             
@@ -228,7 +228,7 @@ int main()
 
             default:
 
-            printf("Vyberte jednu z nabizenych moznosti  %d", vybrano);            
+            printf("Vyberte jednu z nabizenych moznosti.\r\n");
 
             break;
             

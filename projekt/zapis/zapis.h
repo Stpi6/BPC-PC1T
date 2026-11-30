@@ -1,5 +1,6 @@
 #pragma once
 
+// Struktura reprezentujici jeden zaznam o jizde (ridic, auto, cas a datum)
 //POLE STRUKTUR A FOR PRISTUP PRES GLOBAL I SKRZE POINTER
 struct zapis
 {
@@ -56,6 +57,3 @@ void uloz_zapis_do_csv(struct zapis *f);
 
 void uloz_upraveny_zapis_do_csv(struct zapis f[], int celkem_radku, int idpr[]);
 // Prepise cely soubor i se zmenou
-
-int nacti_zapisy_z_csv(struct zapis pole[]);
-// nacte ulozene jizdy ze souboru data/jizdy.csv do pole a vrati jejich pocet
